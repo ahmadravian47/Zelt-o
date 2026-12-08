@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from "react-router-dom";
-import google_icon from './search.png';
+import github_icon from './search.png'; // updated import to match existing code
 import toast from 'react-hot-toast';
 
 import './Login.css';
@@ -63,6 +63,11 @@ const Login = () => {
 
     const handleGoogleLogin = () => {
         window.open(`${import.meta.env.VITE_SERVER_URL}/auth/google`, "_self");
+    };
+
+    // added handleGitHubLogin function
+    const handleGitHubLogin = () => {
+        window.open(`${import.meta.env.VITE_SERVER_URL}/auth/github`, "_self");
     };
 
     return (
@@ -133,27 +138,6 @@ const Login = () => {
                         {loading ? (
                             <span className="loader"></span>
                         ) : (
-                            "Log in"
-                        )}
-                    </button>
-                </form>
+                 
 
-                <div className="divider">
-                    <span>OR</span>
-                </div>
-
-                <button onClick={handleGoogleLogin} className="google-btn">
-                    <img src={google_icon} alt="Google" />
-                    <span>Continue With Google</span>
-                </button>
-
-                <p className="signup-text">
-                    New to Zelt-o?
-                    <Link to="/signup"> Join us</Link>
-                </p>
-            </div>
-        </div>
-    );
-};
-
-export default Login;
+...[context truncated to fit]
