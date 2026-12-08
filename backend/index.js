@@ -1,5 +1,3 @@
-require("dotenv").config();
-
 const express = require("express");
 const mongoose = require("mongoose");
 const cookieParser = require("cookie-parser");
@@ -19,13 +17,13 @@ const User = require("./models/User");
 const Pending = require("./models/Pending");
 const cors = require("cors");
 
-
 const app = express();
 app.set("trust proxy", 1);
 
 const CLIENT_URL = process.env.CLIENT_URL;
 const SERVER_URL = process.env.SERVER_URL;
 const isProd = process.env.NODE_ENV === "production";
+
 /*----------------------Auth Routes----------------------------*/
 const passport = require("passport");
 require("./passport");
@@ -44,13 +42,8 @@ app.use(helmet());
 app.use(express.json());
 app.use(cookieParser());
 
-
-
-
-
-
-// -------------------- CORS --------------------
-// 🔐 Private APIs (dashboard, auth)
+/* -------------------- CORS --------------------
+* 🔐 Private APIs (dashboard, auth)
 const privateCors = cors({
   origin: CLIENT_URL,
   credentials: true,
@@ -70,7 +63,6 @@ app.use("/auth", privateCors, authRoutes);
 
 // Handle preflight OPTIONS requests globally
 app.options("/", privateCors);
-
 
 /* -------------------- RATE LIMITING -------------------- */
 const authLimiter = rateLimit({
@@ -141,8 +133,6 @@ const checkBotStatus = async () => {
 // Run every 3 minutes
 setInterval(checkBotStatus, 3 * 60 * 1000);
 
-
-
 /* -------------------- AUTH MIDDLEWARE -------------------- */
 const auth = async (req, res, next) => {
   try {
@@ -174,9 +164,6 @@ app.use("/api/faqs", privateCors, auth, faqRoutes);
 app.use("/api/description", privateCors, auth, descriptionRoutes);
 app.use("/api/chathistory", privateCors, auth, chathistoryRoutes);
 app.use("/api/chat", publicCors, userchatRoutes);
-
-
-
 
 /* -------------------- EMAIL -------------------- */
 const transporter = nodemailer.createTransport({
@@ -366,75 +353,5 @@ app.post("/forgot-password",async (req, res) => {
       .digest("hex");
 
     user.resetPasswordToken = hashed;
-    user.resetPasswordExpires = Date.now() + 1000 * 60 * 30; // 30 minutes
-    await user.save();
-
-    const resetLink = `${process.env.CLIENT_URL}/reset-password?token=${token}`;
-
-    await transporter.sendMail({
-      from: process.env.MAIL_USER,
-      to: user.email,
-      subject: "Reset your Zelt-o password",
-      html: `
-        <h3>Password Reset</h3>
-        <p>You requested a password reset.</p>
-        <a href="${resetLink}" style="padding:10px 16px;background:black;color:white;text-decoration:none;border-radius:5px">
-          Reset Password
-        </a>
-        <p>This link expires in 30 minutes.</p>
-      `
-    });
-
-    res.json({ message: "A reset link is sent to this Email." });
-
-  } catch (err) {
-    console.error(err);
-    res.json({ message: "An Error occurred" });
-  }
-});
-app.post("/reset-password",async (req, res) => {
-  try {
-    const { token, newPassword } = req.body;
-    if (!token || !newPassword) return res.status(400).json({ error: "Invalid request" });
-
-    const hashed = crypto
-      .createHash("sha256")
-      .update(token)
-      .digest("hex");
-
-    const user = await User.findOne({
-      resetPasswordToken: hashed,
-      resetPasswordExpires: { $gt: Date.now() }
-    });
-
-    if (!user) {
-      return res.status(400).json({ error: "Token invalid or expired" });
-    }
-
-    const hashedPassword = await bcrypt.hash(newPassword, 12);
-
-    user.password = hashedPassword;
-    user.resetPasswordToken = undefined;
-    user.resetPasswordExpires = undefined;
-
-    await user.save();
-
-    res.json({ success: true, message: "Password updated" });
-
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Server error" });
-  }
-});
-
-
-/* -------------------- DATABASE + SERVER -------------------- */
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB connected"))
-  .catch(console.error);
-
-const port = process.env.PORT || 5000;
-app.listen(port, () =>
-  console.log(`Server running securely on port ${port}`)
-);
+    user.resetPasswordExp
+...
