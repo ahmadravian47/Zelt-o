@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from "react-router-dom";
 import google_icon from './search.png';
+import apple_icon from './apple.png';
+import github_icon from './github.png';
 import toast from 'react-hot-toast';
 
 import './Login.css';
@@ -63,6 +65,14 @@ const Login = () => {
 
     const handleGoogleLogin = () => {
         window.open(`${import.meta.env.VITE_SERVER_URL}/auth/google`, "_self");
+    };
+
+    const handleGithubLogin = () => {
+        window.open(`${import.meta.env.VITE_SERVER_URL}/auth/github`, "_self");
+    };
+
+    const handleAppleLogin = () => {
+        window.open(`${import.meta.env.VITE_SERVER_URL}/auth/apple`, "_self");
     };
 
     return (
@@ -145,6 +155,16 @@ const Login = () => {
                 <button onClick={handleGoogleLogin} className="google-btn">
                     <img src={google_icon} alt="Google" />
                     <span>Continue With Google</span>
+                </button>
+
+                <button onClick={handleGithubLogin} className="github-btn">
+                    <img src={github_icon} alt="GitHub" />
+                    <span>Continue With Github</span>
+                </button>
+
+                <button onClick={handleAppleLogin} className="apple-btn">
+                    <img src={apple_icon} alt="Apple" />
+                    <span>Continue With Apple</span>
                 </button>
 
                 <p className="signup-text">
