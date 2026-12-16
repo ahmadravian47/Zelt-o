@@ -96,12 +96,6 @@ app.get("/csrf-token", privateCors, csrfProtection, (req, res) => {
 });
 
 /* -------------------- UTILS -------------------- */
-const cookieOptions = {
-  httpOnly: true,
-  secure: isProd,
-  sameSite: isProd ? "None" : "Lax"
-};
-
 const signAccessToken = (user) =>
   jwt.sign(
     { sub: user._id.toString(), tv: user.tokenVersion },
@@ -114,11 +108,6 @@ const generateRefreshToken = () =>
 
 const hashToken = (token) =>
   crypto.createHash("sha256").update(token).digest("hex");
-
-const sendAuthCookies = (res, accessToken, refreshToken) => {
-  res.cookie("token", accessToken, { ...cookieOptions, maxAge: 15 * 60 * 1000 });
-  res.cookie("refreshToken", refreshToken, { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
-};
 
 function generateEmbedCode(botId) {
   return `<script 
@@ -146,7 +135,9 @@ setInterval(checkBotStatus, 3 * 60 * 1000);
 /* -------------------- AUTH MIDDLEWARE -------------------- */
 const auth = async (req, res, next) => {
   try {
-    const token = req.cookies.token;
+    const authHeader = req.headers.authorization;
+    const token = authHeader && authHeader.split(' ')[1]; // Get token from Authorization header
+    
     if (!token) return res.sendStatus(401);
 
     const payload = jwt.verify(token, process.env.JWT_SECRET);
@@ -307,24 +298,32 @@ app.post("/login", csrfProtection, async (req, res) => {
   user.refreshToken = hashToken(refreshToken);
   await user.save();
 
-  sendAuthCookies(res, accessToken, refreshToken);
-  res.json({ success: true });
+  // Return tokens in response body instead of setting cookies
+  res.json({ 
+    success: true,
+    accessToken,
+    refreshToken 
+  });
 });
 
 // Refresh
 app.post("/refresh", csrfProtection, async (req, res) => {
-  const refresh = req.cookies.refreshToken;
-  if (!refresh) return res.sendStatus(401);
+  const { refreshToken } = req.body;
+  if (!refreshToken) return res.sendStatus(401);
 
-  const user = await User.findOne({ refreshToken: hashToken(refresh) });
+  const user = await User.findOne({ refreshToken: hashToken(refreshToken) });
   if (!user) return res.sendStatus(401);
 
   const newRefresh = generateRefreshToken();
   user.refreshToken = hashToken(newRefresh);
   await user.save();
 
-  sendAuthCookies(res, signAccessToken(user), newRefresh);
-  res.json({ success: true });
+  const newAccessToken = signAccessToken(user);
+  res.json({ 
+    success: true,
+    accessToken: newAccessToken,
+    refreshToken: newRefresh
+  });
 });
 
 app.options("/logout", privateCors);
@@ -335,9 +334,7 @@ app.post("/logout", privateCors, auth, csrfProtection, async (req, res) => {
   req.user.refreshToken = undefined;
   await req.user.save();
 
-  res.clearCookie("token", cookieOptions);
-  res.clearCookie("refreshToken", cookieOptions);
-
+  // No cookies to clear since we're using localStorage
   res.json({ success: true });
 });
 

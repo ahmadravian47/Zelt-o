@@ -21,7 +21,9 @@ const userSchema = new mongoose.Schema({
     
 
     resetPasswordToken: String,
-    resetPasswordExpires: Date
+    resetPasswordExpires: Date,
+    githubId: String,
+    appleId: String
 });
 
 const User = mongoose.model("User", userSchema);

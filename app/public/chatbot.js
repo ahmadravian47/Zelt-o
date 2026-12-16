@@ -90,6 +90,21 @@
   const visitorId =
     localStorage.getItem(`visitor_${BOT_ID}`) || createVisitor();
 
+  /* ---------------- Authentication Token ---------------- */
+  const TOKEN_KEY = `auth_token_${BOT_ID}`;
+
+  function setAuthToken(token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  }
+
+  function getAuthToken() {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  function clearAuthToken() {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+
   /* ---------------- Storage ---------------- */
   const CHAT_KEY = `chat_${BOT_ID}`;
   const CHAT_START_KEY = `chat_start_${BOT_ID}`;
@@ -117,7 +132,10 @@
   if (startedAt && Date.now() - startedAt > 24 * 60 * 60 * 1000) {
     fetch(`${API_BASE}/api/chat/${BOT_ID}/end`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { 
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${getAuthToken()}`
+      },
       body: JSON.stringify({ visitorId }),
     }).catch(() => {});
     clearChat();
@@ -169,13 +187,16 @@
     try {
       const res = await fetch(`${API_BASE}/api/chat/${BOT_ID}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${getAuthToken()}`
+        },
         body: JSON.stringify({ visitorId, message: text }),
       });
 
       const data = await res.json();
       hideTyping();
-      addMessage(data.reply || "Sorry, I couldn’t answer that.", "bot");
+      addMessage(data.reply || "Sorry, I couldn't answer that.", "bot");
     } catch {
       hideTyping();
       addMessage("Something went wrong.", "bot");
