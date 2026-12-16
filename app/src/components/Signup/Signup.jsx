@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff, Smartphone } from 'lucide-react';
 import { Link, useNavigate } from "react-router-dom";
 import google_icon from './search.png';
+import github_icon from './github-icon.png';
+import apple_icon from './apple-icon.png';
 import './Signup.css';
 import toast from 'react-hot-toast';
 
@@ -48,7 +50,6 @@ const Signup = () => {
             setLoading(false);
         }
     };
-
 
     return (
         <div className="signup-parent">
@@ -149,6 +150,28 @@ const Signup = () => {
                 >
                     <img src={google_icon} alt="Google" />
                     <span>Continue With Google</span>
+                </button>
+
+                {/* GitHub */}
+                <button
+                    onClick={() =>
+                        window.location.href = `${import.meta.env.VITE_SERVER_URL}/auth/github`
+                    }
+                    className="github-btn"
+                >
+                    <img src={github_icon} alt="GitHub" />
+                    <span>Sign up with GitHub</span>
+                </button>
+
+                {/* Apple */}
+                <button
+                    onClick={() =>
+                        window.location.href = `${import.meta.env.VITE_SERVER_URL}/auth/apple`
+                    }
+                    className="apple-btn"
+                >
+                    <img src={apple_icon} alt="Apple" />
+                    <span>Sign up with Apple</span>
                 </button>
 
                 <p className="login-text">

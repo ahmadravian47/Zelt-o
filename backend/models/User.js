@@ -17,8 +17,21 @@ const userSchema = new mongoose.Schema({
         unique: true,
     },
     tokenVersion: { type: Number, default: 0 },
-
-    
+    googleId: {
+        type: String,
+        unique: true,
+        sparse: true
+    },
+    githubId: {
+        type: String,
+        unique: true,
+        sparse: true
+    },
+    appleId: {
+        type: String,
+        unique: true,
+        sparse: true
+    },
 
     resetPasswordToken: String,
     resetPasswordExpires: Date
