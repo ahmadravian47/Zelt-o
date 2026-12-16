@@ -96,11 +96,6 @@ app.get("/csrf-token", privateCors, csrfProtection, (req, res) => {
 });
 
 /* -------------------- UTILS -------------------- */
-const cookieOptions = {
-  httpOnly: true,
-  secure: isProd,
-  sameSite: isProd ? "None" : "Lax"
-};
 
 const signAccessToken = (user) =>
   jwt.sign(
@@ -114,11 +109,6 @@ const generateRefreshToken = () =>
 
 const hashToken = (token) =>
   crypto.createHash("sha256").update(token).digest("hex");
-
-const sendAuthCookies = (res, accessToken, refreshToken) => {
-  res.cookie("token", accessToken, { ...cookieOptions, maxAge: 15 * 60 * 1000 });
-  res.cookie("refreshToken", refreshToken, { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
-};
 
 function generateEmbedCode(botId) {
   return `<script 
@@ -146,19 +136,24 @@ setInterval(checkBotStatus, 3 * 60 * 1000);
 /* -------------------- AUTH MIDDLEWARE -------------------- */
 const auth = async (req, res, next) => {
   try {
-    const token = req.cookies.token;
-    if (!token) return res.sendStatus(401);
+    // Check for token in Authorization header
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({ error: "Unauthorized, no token" });
+    }
+
+    const token = authHeader.substring(7); // Remove "Bearer " prefix
 
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(payload.sub);
 
     if (!user || user.tokenVersion !== payload.tv)
-      return res.sendStatus(401);
+      return res.status(401).json({ error: "Unauthorized" });
 
     req.user = user;
     next();
-  } catch {
-    res.sendStatus(401);
+  } catch (err) {
+    res.status(401).json({ error: "Forbidden, invalid token" });
   }
 };
 
@@ -281,11 +276,13 @@ app.get("/verify", async (req, res) => {
     // cleanup pending
     await Pending.deleteOne({ _id: pending._id });
 
-    // issue JWT cookie
-    const authToken = signAccessToken(newUser);
-    res.cookie("token", authToken, { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
-
-    res.redirect(`${CLIENT_URL}/dashboard`);
+    // issue JWT token (no cookies)
+    const accessToken = signAccessToken(newUser);
+    res.json({ 
+      success: true, 
+      accessToken,
+      user: { email: newUser.email }
+    });
   } catch (err) {
     console.error(err);
     res.status(500).send("Server error");
@@ -307,24 +304,32 @@ app.post("/login", csrfProtection, async (req, res) => {
   user.refreshToken = hashToken(refreshToken);
   await user.save();
 
-  sendAuthCookies(res, accessToken, refreshToken);
-  res.json({ success: true });
+  // Return tokens in response body instead of cookies
+  res.json({ 
+    success: true,
+    accessToken,
+    refreshToken
+  });
 });
 
 // Refresh
 app.post("/refresh", csrfProtection, async (req, res) => {
-  const refresh = req.cookies.refreshToken;
-  if (!refresh) return res.sendStatus(401);
+  const { refreshToken } = req.body;
+  if (!refreshToken) return res.status(401).json({ error: "Unauthorized" });
 
-  const user = await User.findOne({ refreshToken: hashToken(refresh) });
-  if (!user) return res.sendStatus(401);
+  const user = await User.findOne({ refreshToken: hashToken(refreshToken) });
+  if (!user) return res.status(401).json({ error: "Unauthorized" });
 
   const newRefresh = generateRefreshToken();
   user.refreshToken = hashToken(newRefresh);
   await user.save();
 
-  sendAuthCookies(res, signAccessToken(user), newRefresh);
-  res.json({ success: true });
+  // Return new tokens in response body instead of cookies
+  res.json({ 
+    success: true,
+    accessToken: signAccessToken(user),
+    refreshToken: newRefresh
+  });
 });
 
 app.options("/logout", privateCors);
@@ -335,9 +340,7 @@ app.post("/logout", privateCors, auth, csrfProtection, async (req, res) => {
   req.user.refreshToken = undefined;
   await req.user.save();
 
-  res.clearCookie("token", cookieOptions);
-  res.clearCookie("refreshToken", cookieOptions);
-
+  // No need to clear cookies, as we're not using them
   res.json({ success: true });
 });
 
