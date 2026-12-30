@@ -7,7 +7,9 @@ import {
   MessageSquare,
   History,
   BarChart3,
-  LogOut
+  LogOut,
+  Sun,
+  Moon
 } from "lucide-react";
 import "./dashboard.css";
 import DashboardHome from "../DashboardHome/DashboardHome";
@@ -21,8 +23,14 @@ const Dashboard = () => {
   const [data, setData] = useState(null);
   const [activeView, setActiveView] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
+    // Check for saved theme or default to light
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(savedTheme);
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
     async function fetchDashboard() {
       try {
         const res = await axios.get(
@@ -36,6 +44,13 @@ const Dashboard = () => {
     }
     fetchDashboard();
   }, []);
+
+  const toggleTheme = () => {
+    const newTheme = theme === "light" ? "dark" : "light";
+    setTheme(newTheme);
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+  };
 
   const handleLogout = async () => {
     try {
@@ -158,6 +173,16 @@ const Dashboard = () => {
               setSidebarOpen(false);
             }}
           />
+          
+          {/* Theme Toggle */}
+          <div className="theme-toggle-container">
+            <NavItem
+              icon={theme === "light" ? <Moon size={20} /> : <Sun size={20} />}
+              label={theme === "light" ? "Dark Mode" : "Light Mode"}
+              active={false}
+              onClick={toggleTheme}
+            />
+          </div>
         </nav>
 
         <div className="sidebar-footer">

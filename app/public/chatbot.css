@@ -1,5 +1,13 @@
 :root {
   --chatbot-primary: #D9705A; /* fallback */
+  --chatbot-bg: #fff;
+  --chatbot-text: #334155;
+  --chatbot-header-bg: var(--chatbot-primary);
+  --chatbot-header-text: white;
+  --chatbot-message-user-bg: var(--chatbot-primary);
+  --chatbot-message-user-text: white;
+  --chatbot-message-bot-bg: #fdf8f4;
+  --chatbot-message-bot-border: #f1e3df;
 }
 
 #ai-chatbot-container {
@@ -31,7 +39,7 @@
   bottom: 90px;
   right: 20px;
   width: 320px;
-  background: #fff;
+  background: var(--chatbot-bg);
   border-radius: 14px;
   box-shadow: 0 20px 40px rgba(0,0,0,0.2);
   display: flex;
@@ -46,8 +54,8 @@
 
 /* Header */
 .chatbot-header {
-  background: var(--chatbot-primary);
-  color: white;
+  background: var(--chatbot-header-bg);
+  color: var(--chatbot-header-text);
   padding: 12px 14px;
   display: flex;
   justify-content: space-between;
@@ -57,7 +65,7 @@
 .chatbot-header button {
   background: none;
   border: none;
-  color: white;
+  color: var(--chatbot-header-text);
   font-size: 20px;
   cursor: pointer;
 }
@@ -67,7 +75,7 @@
   flex: 1;
   padding: 12px;
   overflow-y: auto;
-  background: #fdf8f4;
+  background: var(--chatbot-message-bot-bg);
 }
 
 .chatbot-message {
@@ -80,15 +88,15 @@
 }
 
 .chatbot-message.user {
-  background: var(--chatbot-primary);
-  color: white;
+  background: var(--chatbot-message-user-bg);
+  color: var(--chatbot-message-user-text);
   margin-left: auto;
 }
 
 .chatbot-message.bot {
-  background: white;
-  color: #334155;
-  border: 1px solid #f1e3df;
+  background: var(--chatbot-bg);
+  color: var(--chatbot-text);
+  border: 1px solid var(--chatbot-message-bot-border);
 }
 
 .chatbot-message.typing {
@@ -99,7 +107,7 @@
 /* Input */
 .chatbot-input-area {
   display: flex;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--chatbot-message-bot-border);
 }
 
 .chatbot-input-area input {
@@ -108,6 +116,8 @@
   border: none;
   outline: none;
   font-size: 14px;
+  background: var(--chatbot-bg);
+  color: var(--chatbot-text);
 }
 
 .chatbot-input-area button {
@@ -116,4 +126,15 @@
   color: white;
   padding: 0 16px;
   cursor: pointer;
+}
+
+[data-theme="dark"] {
+  --chatbot-bg: #2d2d2d;
+  --chatbot-text: #f0f0f0;
+  --chatbot-header-bg: var(--chatbot-primary);
+  --chatbot-header-text: white;
+  --chatbot-message-user-bg: var(--chatbot-primary);
+  --chatbot-message-user-text: white;
+  --chatbot-message-bot-bg: #1a1a1a;
+  --chatbot-message-bot-border: #3d3d3d;
 }

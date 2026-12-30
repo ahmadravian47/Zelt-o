@@ -5,6 +5,7 @@
     flex-direction: column;
     align-items: center;
     padding-top: 80px;
+    background-color: var(--background);
 }
 
 /* Logo */
@@ -20,10 +21,10 @@
 .signup-parent .signup-card {
     width: 100%;
     max-width: 420px;
-    background: #ffffff;
+    background: var(--card-bg);
     padding: 32px;
     border-radius: 12px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--border-color);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
 }
 
@@ -31,7 +32,7 @@
 .signup-parent .signup-subtitle {
     text-align: center;
     font-size: 14px;
-    color: #6b7280;
+    color: var(--text-muted);
     margin-bottom: 16px;
     margin-top: 1rem;
 }
@@ -46,13 +47,15 @@
     width: 100%;
     padding: 12px 40px 12px 40px;
     border-radius: 8px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--border-color);
     font-size: 14px;
     outline: none;
+    background-color: var(--input-bg);
+    color: var(--input-text);
 }
 
 .signup-parent .input-group input:focus {
-    border-color: #000;
+    border-color: var(--focus-border);
 }
 
 /* Icons */
@@ -61,7 +64,7 @@
     left: 12px;
     top: 50%;
     transform: translateY(-50%);
-    color: #9ca3af;
+    color: var(--icon-color);
     width: 18px;
     height: 18px;
 }
@@ -75,18 +78,18 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: #9ca3af;
+    color: var(--icon-color);
 }
 
 /* Terms */
 .signup-parent .terms {
     font-size: 12px;
-    color: #6b7280;
+    color: var(--text-muted);
     margin-bottom: 20px;
 }
 
 .signup-parent .terms a {
-    color: #374151;
+    color: var(--link-color);
     font-weight: 600;
     text-decoration: underline;
 }
@@ -94,8 +97,8 @@
 /* Signup button */
 .signup-parent .signup-btn {
     width: 100%;
-    background: #f25534;
-    color: #fff;
+    background: var(--button-bg);
+    color: var(--button-text);
     padding: 12px;
     border-radius: 8px;
     border: none;
@@ -117,22 +120,22 @@
     content: "";
     flex: 1;
     height: 1px;
-    background: #d1d5db;
+    background: var(--border-color);
 }
 
 .signup-parent .divider span {
     margin: 0 12px;
     font-size: 13px;
-    color: #6b7280;
+    color: var(--text-muted);
 }
 
 /* Google button */
 .signup-parent .google-btn {
     width: 100%;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--border-color);
     padding: 10px;
     border-radius: 8px;
-    background: #fff;
+    background: var(--button-bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -141,7 +144,7 @@
 }
 
 .signup-parent .google-btn:hover {
-    background: #f3f4f6;
+    background: var(--button-hover-bg);
 }
 
 .signup-parent .google-btn img {
@@ -153,11 +156,11 @@
     margin-top: 20px;
     text-align: center;
     font-size: 14px;
-    color: #4b5563;
+    color: var(--text-muted);
 }
 
 .signup-parent .login-text a {
-    color: #111827;
+    color: var(--link-color);
     text-decoration: underline;
     margin-left: 4px;
 }
@@ -179,8 +182,8 @@
 .signup-parent .loader {
     width: 20px;
     height: 20px;
-    border: 3px solid rgba(255, 255, 255, 0.4);
-    border-top: 3px solid #fff;
+    border: 3px solid var(--loader-border);
+    border-top: 3px solid var(--loader-top);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }
@@ -191,14 +194,48 @@
     }
 }
 
+/* Theme variables */
+:root {
+  --background: #FDF8F4;
+  --card-bg: #ffffff;
+  --border-color: #e5e7eb;
+  --text-muted: #6b7280;
+  --input-bg: #ffffff;
+  --input-text: #111827;
+  --focus-border: #000;
+  --icon-color: #9ca3af;
+  --link-color: #374151;
+  --button-bg: #f25534;
+  --button-text: #fff;
+  --button-hover-bg: #f3f4f6;
+  --loader-border: rgba(255, 255, 255, 0.4);
+  --loader-top: #fff;
+}
 
+[data-theme="dark"] {
+  --background: #1a1a1a;
+  --card-bg: #2d2d2d;
+  --border-color: #3d3d3d;
+  --text-muted: #9ca3af;
+  --input-bg: #2d2d2d;
+  --input-text: #f0f0f0;
+  --focus-border: #ffffff;
+  --icon-color: #9ca3af;
+  --link-color: #e5e7eb;
+  --button-bg: #f25534;
+  --button-text: #fff;
+  --button-hover-bg: #3d3d3d;
+  --loader-border: rgba(255, 255, 255, 0.4);
+  --loader-top: #fff;
+}
 
 @media screen and (max-width:600px) {
     .signup-parent .signup-parent{
-        background-color: white;
+        background-color: var(--background);
     }
     .signup-parent .signup-card{
         border: none;
         box-shadow: none;
+        background: var(--card-bg);
     }
 }
